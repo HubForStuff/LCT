@@ -98,6 +98,7 @@ export type EventsPageContent = {
   meta: InteriorPageMeta;
   eyebrow: string;
   titleHtml: string;
+  subtitle: string;
   statusLabel: string;
   regionLabel: string;
   industryLabel: string;
@@ -115,6 +116,11 @@ export type EventsPageContent = {
   listYourEventLabel: string;
   listYourEventCtaLabel: string;
   tabs: EventTab[];
+};
+
+/** `eventsPage` as stored in the locale JSON — tabs are config only; the reader builds the rest. */
+export type EventsPageSource = Omit<EventsPageContent, "tabs"> & {
+  tabs: { id: string; label: string }[];
 };
 
 export type EventDetailCopy = {

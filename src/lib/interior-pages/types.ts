@@ -1,4 +1,5 @@
 import type { DesktopMenuSection, HomepageLocaleCode, LanguageOption, SiteSettings } from "../homepage/types";
+import type { EventsPageSource } from "../events/types";
 
 export type InteriorPageMeta = {
   htmlLang: string;
@@ -45,7 +46,7 @@ export type CompetitionFilter = {
   label: string;
   tone: "neutral" | "open" | "future" | "closed" | "blue" | "green" | "orange" | "violet" | "teal";
   active?: boolean;
-  value?: string;
+  value: string;
 };
 
 export type CompetitionCard = {
@@ -80,7 +81,7 @@ export type CompetitionFeaturedCard = {
 export type CompetitionTab = {
   id: string;
   label: string;
-  count: number;
+  count?: number;
   featured?: CompetitionFeaturedCard;
   cards?: CompetitionCard[];
   placeholderLabel?: string;
@@ -92,6 +93,7 @@ export type CompetitionsPageContent = {
   meta: InteriorPageMeta;
   eyebrow: string;
   titleHtml: string;
+  subtitle: string;
   statusLabel: string;
   focusLabel: string;
   sortLabel: string;
@@ -312,6 +314,7 @@ export type InteriorPageLocaleContent = {
   preRegistrationPage: PreRegistrationPageContent;
   newsListingPage: NewsListingPageContent;
   newsArticlePage: NewsArticlePageContent;
+  eventsPage: EventsPageSource;
 };
 
 export type InteriorPageKey = keyof Pick<

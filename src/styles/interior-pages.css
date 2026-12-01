@@ -58,6 +58,10 @@ body.interior-body svg {
   --site-green: #8ebd87;
   --site-blue-soft: #7bb3d4;
   --site-lilac: #c4b1d7;
+  /* Status palette (D-08). Every status badge, dot and label uses these. */
+  --status-open: #0f9f58;
+  --status-future: #d97706;
+  --status-closed: #64748b;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -670,6 +674,16 @@ body.interior-body svg {
   align-items: end;
 }
 
+/* Listing headers: the title keeps its one-line width and the subtitle takes what is left. */
+.page-header-inner--title-first > :first-child {
+  flex: 0 0 auto;
+}
+
+.page-header-inner--title-first > .page-subtitle {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
 .page-eyebrow {
   display: inline-flex;
   align-items: center;
@@ -740,20 +754,17 @@ body.interior-body svg {
   padding: 22px 0 20px;
 }
 
+/* Second filter row (industry) on Competitions and Events (D-09). */
+.filters-bar--industry {
+  padding-top: 0;
+}
+
 .filter-group-label {
   margin-right: 4px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-}
-
-.filter-separator {
-  width: 4px;
-  height: 4px;
-  margin: 0 4px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.24);
 }
 
 .filter-pill {
@@ -829,6 +840,8 @@ body.interior-body svg {
   border-bottom: 2px solid transparent;
   background: transparent;
   color: #000;
+  --tab-accent: #111;
+  --tab-active-text: #000;
   font-size: 26px;
   font-weight: 800;
   letter-spacing: -0.025em;
@@ -836,17 +849,19 @@ body.interior-body svg {
 }
 
 .tab.is-active {
-  border-bottom-color: #111;
+  border-bottom-color: var(--tab-accent);
+  color: var(--tab-active-text);
 }
 
-.tab--startup.is-active {
-  border-bottom-color: var(--site-red);
-  color: var(--site-red);
+/* Track accents (D-07). To recolour a tab, set these two variables; nothing else. */
+.tab--startup {
+  --tab-accent: var(--site-red);
+  --tab-active-text: var(--site-red);
 }
 
-.tab--corporate.is-active {
-  border-bottom-color: var(--site-blue);
-  color: var(--site-blue);
+.tab--corporate {
+  --tab-accent: var(--site-blue);
+  --tab-active-text: var(--site-blue);
 }
 
 .tab-count {
@@ -863,16 +878,8 @@ body.interior-body svg {
 }
 
 .tab.is-active .tab-count {
-  background: #111;
+  background: var(--tab-accent);
   color: #fff;
-}
-
-.tab--startup.is-active .tab-count {
-  background: var(--site-red);
-}
-
-.tab--corporate.is-active .tab-count {
-  background: var(--site-blue);
 }
 
 .tab-sort {
@@ -1172,6 +1179,19 @@ body.interior-body svg {
     linear-gradient(155deg, var(--site-blue), #00aaff) border-box;
 }
 
+/* Shared ListingCard (D-10): layout-neutral wrapper around image + body when only the
+   title links (competitions); mirrors `.ccard-link` used by event cards. */
+.ccard-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* Competition footers have no button group; keep the CTA a direct flex item of the footer. */
+.ccard--competition .ccard-footer-btns {
+  display: contents;
+}
+
 .ccard-image {
   position: relative;
   display: flex;
@@ -1214,17 +1234,17 @@ body.interior-body svg {
 }
 
 .ccard-badge--open {
-  background: var(--site-red);
+  background: var(--status-open);
   color: #fff;
 }
 
 .ccard-badge--future {
-  background: rgba(0, 21, 255, 0.85);
+  background: var(--status-future);
   color: #fff;
 }
 
 .ccard-badge--closed {
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--status-closed);
   color: #fff;
 }
 
@@ -1463,12 +1483,15 @@ body.interior-body svg {
   max-width: 920px;
 }
 
-.competition-hero-image-placeholder {
+.competition-hero-image {
   min-height: 320px;
   margin-bottom: 22px;
-  border: 1px dashed rgba(15, 23, 42, 0.14);
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
   border-radius: 24px;
-  background: linear-gradient(180deg, rgba(248, 250, 252, 0.95) 0%, rgba(241, 245, 249, 0.95) 100%);
+  background-color: #dbeafe;
+  background-position: center;
+  background-size: cover;
 }
 
 .competition-hero-card,
@@ -1539,15 +1562,15 @@ body.interior-body svg {
 }
 
 .competition-meta-value--open {
-  color: #0f9f58;
+  color: var(--status-open);
 }
 
 .competition-meta-value--future {
-  color: #d97706;
+  color: var(--status-future);
 }
 
 .competition-meta-value--closed {
-  color: #64748b;
+  color: var(--status-closed);
 }
 
 .competition-focus-tags {
@@ -2369,6 +2392,11 @@ textarea.has-ai {
   gap: 64px;
 }
 
+/* D-13: columns share the footer headline's 88px guide margin (homepage parity). */
+.interior-wrap.site-footer-grid {
+  padding: 0 88px;
+}
+
 .site-footer-columns {
   flex: 1 1 auto;
   display: flex;
@@ -2681,6 +2709,13 @@ textarea.has-ai {
     flex: 0 0 auto;
   }
 
+  /* D-02: the header's backdrop-filter makes it the containing block of the
+     "fixed" menu below, so the off-screen (translated) menu widens the page even
+     while hidden. Clip it; `clip` (not `hidden`) keeps the sticky header working. */
+  .interior-page {
+    overflow-x: clip;
+  }
+
   .site-mobile-menu {
     position: fixed;
     top: 82px;
@@ -2693,11 +2728,14 @@ textarea.has-ai {
     background: #fff;
     box-shadow: 0 24px 48px rgba(15, 23, 42, 0.12);
     transform: translateX(100%);
-    transition: transform 0.28s cubic-bezier(0.19, 1, 0.22, 1);
+    visibility: hidden;
+    transition: transform 0.28s cubic-bezier(0.19, 1, 0.22, 1), visibility 0s linear 0.28s;
   }
 
   .site-mobile-menu.is-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.28s cubic-bezier(0.19, 1, 0.22, 1), visibility 0s;
   }
 
   .page-header-inner,
@@ -2714,6 +2752,10 @@ textarea.has-ai {
   }
 
   .site-footer-hero-inner {
+    padding: 0 24px;
+  }
+
+  .interior-wrap.site-footer-grid {
     padding: 0 24px;
   }
 
@@ -2796,12 +2838,15 @@ textarea.has-ai {
     scroll-padding: 24px;
   }
 
+  .filters-bar--industry {
+    padding-top: 0;
+  }
+
   .filters-bar::-webkit-scrollbar {
     display: none;
   }
 
   .filter-group-label,
-  .filter-separator,
   .filter-pill {
     flex: 0 0 auto;
   }
@@ -2910,6 +2955,11 @@ textarea.has-ai {
   display: grid;
   gap: 28px;
   padding-bottom: 96px;
+}
+
+/* D-04: space between the advisory detail hero image and the body below it. */
+.advisory-detail-hero {
+  margin-bottom: 28px;
 }
 
 .news-featured-card,
@@ -3553,15 +3603,15 @@ textarea.has-ai {
 }
 
 .pcard-status-dot--open {
-  background: var(--site-red);
+  background: var(--status-open);
 }
 
 .pcard-status-dot--future {
-  background: var(--site-blue);
+  background: var(--status-future);
 }
 
 .pcard-status-dot--closed {
-  background: var(--site-muted, #94a3b8);
+  background: var(--status-closed);
 }
 
 .pcard-deadline {
@@ -3598,12 +3648,6 @@ textarea.has-ai {
   display: flex;
   flex-direction: column;
   gap: 18px;
-}
-
-.program-detail-intro {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
 }
 
 .program-detail-title {

@@ -1,0 +1,29 @@
+---
+import ListingCard from "../site/ListingCard.astro";
+import { getCardFocusIcon } from "../../lib/shared/filter-icons";
+import type { CompetitionListCard } from "../../lib/competitions/types";
+
+interface Props { card: CompetitionListCard; tabIndex: number; cardIndex: number }
+const { card, tabIndex, cardIndex } = Astro.props;
+const base = `page.tabs.${tabIndex}.cards.${cardIndex}`;
+---
+
+<ListingCard
+  variant="competition"
+  modifiers={[`ccard--${card.accent}`]}
+  dataset={{ "filter-item": true, status: card.statusTone, focuses: card.focusKeys.join(" "), "sort-date": card.sortDate, "display-order": card.displayOrder }}
+  href={card.href}
+  linkMode="title"
+  status={{ tone: card.statusTone, label: card.status, i18nKey: `${base}.status` }}
+  corner={{ kind: "prize", text: card.prize, i18nKey: `${base}.prize` }}
+  watermark={{ text: card.watermark, i18nKey: `${base}.watermark` }}
+  category={{ text: card.category, i18nKey: `${base}.category`, iconMarkup: getCardFocusIcon(card.focusKeys) }}
+  title={{ text: card.name, i18nKey: `${base}.name`, linkAttrs: { "data-competition-name-link": card.slug } }}
+  description={{ text: card.description, i18nKey: `${base}.description` }}
+  cta={{ label: card.ctaLabel, i18nKey: `${base}.ctaLabel` }}
+>
+  <div class="ccard-deadline" slot="meta">
+    <span data-i18n={`${base}.deadlinePrefix`}>{card.deadlinePrefix}</span>{" "}
+    <strong data-i18n={`${base}.deadlineValue`}>{card.deadlineValue}</strong>
+  </div>
+</ListingCard>

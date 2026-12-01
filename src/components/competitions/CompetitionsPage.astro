@@ -1,8 +1,9 @@
 ---
 import InteriorFooter from "../site/InteriorFooter.astro";
 import InteriorHeader from "../site/InteriorHeader.astro";
+import CompetitionCard from "./CompetitionCard.astro";
 
-import { getCardFocusIcon, getFilterIconMarkup } from "../../lib/shared/filter-icons";
+import { getFilterIconMarkup } from "../../lib/shared/filter-icons";
 
 import type { CompetitionListingRouteLocale } from "../../lib/competitions/types";
 import type { HomepageLocaleCode, SiteSettings } from "../../lib/homepage/types";
@@ -32,7 +33,7 @@ const page = locale.page;
 
   <main>
     <section class="page-header">
-      <div class="interior-wrap page-header-inner">
+      <div class="interior-wrap page-header-inner page-header-inner--split page-header-inner--title-first">
         <div>
           <div class="page-eyebrow">
             <span class="dot"></span>
@@ -40,6 +41,9 @@ const page = locale.page;
           </div>
           <h1 class="page-title" data-i18n-html="page.titleHtml" set:html={page.titleHtml}></h1>
         </div>
+        <p class="page-subtitle page-subtitle--balanced" data-i18n="page.subtitle">
+          {page.subtitle}
+        </p>
       </div>
     </section>
 
@@ -71,9 +75,9 @@ const page = locale.page;
             </button>
           );
         })}
+      </div>
 
-        <span class="filter-separator" aria-hidden="true"></span>
-
+      <div class="filters-bar filters-bar--industry" role="group" aria-label={page.focusLabel} data-i18n-aria-label="page.focusLabel">
         <span class="filter-group-label" data-i18n="page.focusLabel">{page.focusLabel}</span>
         {page.focusFilters.map((filter, filterIndex) => {
           const filterValue = filter.value ?? filter.tone;
@@ -234,70 +238,7 @@ const page = locale.page;
             <>
               <div class="comp-grid">
                 {tab.cards.map((card, cardIndex) => (
-                  <article
-                    class:list={["ccard", `ccard--${card.accent}`]}
-                    data-filter-item
-                    data-status={card.statusTone}
-                    data-focuses={card.focusKeys.join(" ")}
-                    data-sort-date={card.sortDate}
-                    data-display-order={card.displayOrder}
-                  >
-                    <div class="ccard-image">
-                      <div class="ccard-grid"></div>
-                      <span class:list={["ccard-badge", `ccard-badge--${card.statusTone}`]}>
-                        <span data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.status`}>{card.status}</span>
-                      </span>
-                      <div class="ccard-prize" data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.prize`}>
-                        {card.prize}
-                      </div>
-                      <div class="ccard-watermark" data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.watermark`}>
-                        {card.watermark}
-                      </div>
-                    </div>
-
-                    <div class="ccard-body">
-                      <div class="ccard-category">
-                        {getCardFocusIcon(card.focusKeys) && (
-                          <span class="ccard-category-icon" aria-hidden="true" set:html={getCardFocusIcon(card.focusKeys)}></span>
-                        )}
-                        <span data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.category`}>
-                          {card.category}
-                        </span>
-                      </div>
-                      <h3 class="ccard-name">
-                        <a
-                          href={card.href}
-                          class="competition-name-link"
-                          data-competition-name-link={card.slug}
-                          data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.name`}
-                        >
-                          {card.name}
-                        </a>
-                      </h3>
-                      <p
-                        class="ccard-description"
-                        data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.description`}
-                      >
-                        {card.description}
-                      </p>
-                    </div>
-
-                    <div class="ccard-footer">
-                      <div class="ccard-deadline">
-                        <span data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.deadlinePrefix`}>
-                          {card.deadlinePrefix}
-                        </span>{" "}
-                        <strong data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.deadlineValue`}>
-                          {card.deadlineValue}
-                        </strong>
-                      </div>
-                      <a href={card.href} class="ccard-apply">
-                        <span data-i18n={`page.tabs.${tabIndex}.cards.${cardIndex}.ctaLabel`}>
-                          {card.ctaLabel}
-                        </span>
-                      </a>
-                    </div>
-                  </article>
+                  <CompetitionCard card={card} tabIndex={tabIndex} cardIndex={cardIndex} />
                 ))}
 
                 {tab.placeholderLabel && (

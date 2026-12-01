@@ -5,7 +5,7 @@ import { getEventFormOptions } from "../events/reader";
 
 import type { SiteSettings } from "../homepage/types";
 import type { DesktopMenuSection } from "../homepage/types";
-import type { EventFormOption, EventsPageContent } from "../events/types";
+import type { EventFormOption } from "../events/types";
 import type {
   InteriorFooterContent,
   InteriorNavItem,
@@ -170,10 +170,7 @@ export async function getEventApplicationPageData(): Promise<EventApplicationPag
     HOMEPAGE_LOCALE_CODES.map((code) => {
       const interior = INTERIOR_LOCALES[code];
       const homepageLocale = homepageData.localizedContent[code];
-      // Cast for the same reason src/lib/events/reader.ts does: the shared
-      // InteriorPageLocaleContent type doesn't declare the events-specific keys (known-noise
-      // LSP diagnostic "Property 'eventsPage' does not exist").
-      const eventsMeta = (interior.eventsPage as unknown as EventsPageContent).meta;
+      const eventsMeta = interior.eventsPage.meta;
 
       const routeLocale: EventApplicationRouteLocale = {
         meta: {

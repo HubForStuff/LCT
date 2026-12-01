@@ -38,16 +38,17 @@ const { page, detail } = locale;
           <span data-i18n="detail.backLabel">{detail.backLabel}</span>
         </a>
 
-        <div class="program-detail-intro">
-          <div class="page-eyebrow" data-i18n="page.detailEyebrow">
-            <span class="dot"></span>
-            {page.detailEyebrow}
+        <div class="page-header-inner page-header-inner--split">
+          <div>
+            {page.detailEyebrow && (
+              <div class="page-eyebrow">
+                <span class="dot"></span>
+                <span data-i18n="page.detailEyebrow">{page.detailEyebrow}</span>
+              </div>
+            )}
+            <h1 class="page-title program-detail-title" data-i18n="page.name">{page.name}</h1>
           </div>
-          <h1 class="page-title program-detail-title" data-i18n="page.name">{page.name}</h1>
-          <p
-            class="page-subtitle page-subtitle--wide"
-            data-i18n="page.detailSubtitle"
-          >
+          <p class="page-subtitle page-subtitle--wide page-subtitle--balanced" data-i18n="page.detailSubtitle">
             {page.detailSubtitle}
           </p>
         </div>

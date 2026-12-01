@@ -76,28 +76,6 @@ const challengeDetailCopyByCode = {
   },
 } as const satisfies Record<HomepageLocaleCode, CompetitionDetailPageCopy>;
 
-const statusFilterValues = ["all", "open", "future", "closed"] as const;
-const focusFilterValues = [
-  "all",
-  "ai",
-  "biotech",
-  "deep-tech",
-  "education",
-  "energy-and-climate",
-  "entertainment",
-  "fintech",
-  "food-and-agritech",
-  "healthtech",
-  "manufacturing",
-  "marketplaces",
-  "media-and-community",
-  "mobility",
-  "proptech",
-  "robotics",
-  "security",
-  "other",
-] as const;
-
 const fallbackDetailImages = {
   startup: "https://images.pexels.com/photos/3184465/pexels-photo-3184465.jpeg?auto=compress&cs=tinysrgb&w=1400",
   corporate: "https://images.pexels.com/photos/3184338/pexels-photo-3184338.jpeg?auto=compress&cs=tinysrgb&w=1400",
@@ -356,14 +334,6 @@ export async function getCompetitionsListingPageData(): Promise<CompetitionListi
           navExploreLabel: homepageLocale.navExploreLabel,
           page: {
             ...locale.competitionsPage,
-            statusFilters: locale.competitionsPage.statusFilters.map((filter, index) => ({
-              ...filter,
-              value: statusFilterValues[index] ?? filter.tone,
-            })),
-            focusFilters: locale.competitionsPage.focusFilters.map((filter, index) => ({
-              ...filter,
-              value: focusFilterValues[index] ?? normalizeFocusKey(filter.label),
-            })),
             tabs,
           },
         },

@@ -33,7 +33,7 @@ const page = locale.page;
 
   <main>
     <section class="page-header">
-      <div class="interior-wrap page-header-inner">
+      <div class="interior-wrap page-header-inner page-header-inner--split page-header-inner--title-first">
         <div>
           <div class="page-eyebrow">
             <span class="dot"></span>
@@ -41,6 +41,9 @@ const page = locale.page;
           </div>
           <h1 class="page-title" data-i18n-html="page.titleHtml" set:html={page.titleHtml}></h1>
         </div>
+        <p class="page-subtitle page-subtitle--balanced" data-i18n="page.subtitle">
+          {page.subtitle}
+        </p>
       </div>
     </section>
 
@@ -143,12 +146,12 @@ const page = locale.page;
         {page.industryFilters.map((filter, filterIndex) => (
           <button
             type="button"
-            class:list={["industry-pill", filter.value === "all" && "is-active"]}
+            class:list={["filter-pill", filter.value === "all" && "is-active"]}
             data-industry-filter={filter.value}
             data-val={filter.value}
           >
             {filter.value !== "all" && (
-              <span class="isvg" aria-hidden="true" set:html={getFilterIconMarkup("focus", filter.value)}></span>
+              <span class="filter-pill-icon" aria-hidden="true" set:html={getFilterIconMarkup("focus", filter.value)}></span>
             )}
             <span data-i18n={`page.industryFilters.${filterIndex}.label`}>{filter.label}</span>
           </button>

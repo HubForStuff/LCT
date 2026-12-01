@@ -40,17 +40,19 @@ const { page, detail } = locale;
 
         <div class="competition-hero-grid competition-hero-grid--single">
           <div>
-            <div class="page-eyebrow">
-              <span class="dot"></span>
-              <span data-i18n="page.categoryLabel">{page.categoryLabel}</span>
-            </div>
+            {page.categoryLabel && (
+              <div class="page-eyebrow">
+                <span class="dot"></span>
+                <span data-i18n="page.categoryLabel">{page.categoryLabel}</span>
+              </div>
+            )}
             <h1 class="page-title competition-detail-title" data-i18n="page.name">{page.name}</h1>
           </div>
         </div>
       </div>
     </section>
 
-    {page.detailImage ? (
+    {page.detailImage && (
       <div class="interior-wrap">
         <div
           class="event-detail-hero-image"
@@ -59,26 +61,10 @@ const { page, detail } = locale;
           style={`background-image:url('${page.detailImage}')`}
         ></div>
       </div>
-    ) : (
-      <div class="interior-wrap">
-        <div class="competition-hero-image-placeholder" role="img" aria-label="Event hero image"></div>
-      </div>
     )}
 
     <section class="interior-wrap competition-detail-shell">
       <div class:list={["competition-meta-grid", "event-detail-meta-grid"]}>
-        <article class="competition-meta-card">
-          <div class="competition-meta-label" data-i18n="detail.statusLabel">
-            {detail.statusLabel}
-          </div>
-          <div
-            class:list={["competition-meta-value", `competition-meta-value--${page.status}`]}
-            data-i18n="page.statusLabel"
-          >
-            {page.statusLabel}
-          </div>
-        </article>
-
         <article class="competition-meta-card">
           <div class="competition-meta-label" data-i18n="detail.datesLabel">
             {detail.datesLabel}
@@ -99,6 +85,18 @@ const { page, detail } = locale;
           </div>
           <div class="competition-meta-value" data-i18n="page.industryLabel">
             {page.industryLabel}
+          </div>
+        </article>
+
+        <article class="competition-meta-card">
+          <div class="competition-meta-label" data-i18n="detail.statusLabel">
+            {detail.statusLabel}
+          </div>
+          <div
+            class:list={["competition-meta-value", `competition-meta-value--${page.status}`]}
+            data-i18n="page.statusLabel"
+          >
+            {page.statusLabel}
           </div>
         </article>
       </div>

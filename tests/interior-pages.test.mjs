@@ -1035,15 +1035,11 @@ test("Batch D mobile shell and controls expose usable navigation affordances", {
       /@media \(max-width:\s*720px\)[\s\S]*\.tab\s*\{[^}]*font-size:\s*18px;/s,
       "expected mobile competition tabs to use compact readable typography",
     );
+    assert.doesNotMatch(homeHtml, /home-logo--mobile-wordmark/, "D-14: mobile homepage uses the image logo, like interior pages");
     assert.match(
       homeHtml,
-      /home-logo--mobile-wordmark/,
-      "expected the mobile homepage to render a wordmark-specific brand mark",
-    );
-    assert.match(
-      homepageStyles,
-      /\.mobile-home \.mob-brand-wordmark\s*\{[^}]*width:\s*140px;[^}]*height:\s*28px;/s,
-      "expected the mobile homepage wordmark to match the mockup dimensions",
+      /class="mob-brand"[\s\S]*?<img[^>]*src="\/images\/latam-china-tech-logo\.png"[^>]*class="[^"]*mob-brand-image/,
+      "D-14: mobile homepage renders the shared logo image",
     );
 
     await waitForServer(port);
@@ -1394,8 +1390,8 @@ test("competitions listing/detail Batch B polish matches approved copy and shell
     );
     assert.match(
       interiorStyles,
-      /\.competition-hero-image-placeholder\s*\{[^}]*min-height:\s*320px;[^}]*border-radius:\s*24px;[^}]*background:/s,
-      "expected competition detail hero placeholder to render as a visible media block",
+      /\.competition-hero-image\s*\{[^}]*min-height:\s*320px;[^}]*border-radius:\s*24px;/s,
+      "expected competition detail hero to keep the customer's wide photo slot (#52) as a visible media block",
     );
     assert.match(
       interiorStyles,

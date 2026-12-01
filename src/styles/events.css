@@ -34,10 +34,6 @@
   background: rgba(0, 0, 0, 0.25);
 }
 
-.filters-bar--industry {
-  padding-top: 0;
-}
-
 .region-dropdown-wrap {
   position: relative;
   display: inline-flex;
@@ -136,55 +132,6 @@
   font-weight: 600;
 }
 
-.industry-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 14px;
-  border: 1.5px solid rgba(0, 0, 0, 0.13);
-  border-radius: 999px;
-  background: #fff;
-  color: #333;
-  font-size: 13px;
-  font-weight: 400;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: border-color 0.15s, color 0.15s;
-}
-
-.industry-pill .isvg {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  opacity: 0.25;
-  transition: opacity 0.2s;
-}
-
-.industry-pill .isvg svg {
-  width: 12px;
-  height: 12px;
-}
-
-.industry-pill:hover {
-  border-color: rgba(0, 0, 0, 0.35);
-  color: #111;
-}
-
-.industry-pill:hover .isvg {
-  opacity: 0.6;
-}
-
-.industry-pill.is-active {
-  border-color: rgba(0, 0, 0, 0.55);
-  color: #111;
-  font-weight: 600;
-}
-
-.industry-pill.is-active .isvg {
-  opacity: 1;
-}
-
 /* ------------------------------------------------------- month separators */
 
 .month-sep {
@@ -256,7 +203,7 @@
   text-decoration: none;
 }
 
-.ccard--event .ccard-img {
+.ccard--event .ccard-image {
   position: relative;
   display: flex;
   align-items: center;
@@ -266,7 +213,7 @@
   background: linear-gradient(135deg, #000 0%, #2a2a2a 100%);
 }
 
-.ccard-img-grid {
+.ccard--event .ccard-grid {
   position: absolute;
   inset: 0;
   background-image: linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
@@ -274,12 +221,14 @@
   background-size: 24px 24px;
 }
 
-.ccard-img-wm {
+.ccard--event .ccard-watermark {
   position: relative;
   z-index: 1;
   font-size: 56px;
   font-weight: 900;
   letter-spacing: -0.04em;
+  /* Undo the base .ccard-watermark `line-height: 1` so events keep their inherited line height. */
+  line-height: inherit;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.12);
   user-select: none;
@@ -300,13 +249,14 @@
   white-space: nowrap;
 }
 
-/* `--open` already ships in interior-pages.css; events add the two extra tones. */
+/* `--open` already ships in interior-pages.css; events add the two extra tones. Colours come
+   from the shared status palette (`--status-*` on .interior-page, D-08): upcoming = future, past = closed. */
 .ccard-badge--upcoming {
-  background: rgba(0, 21, 255, 0.85);
+  background: var(--status-future);
 }
 
 .ccard-badge--past {
-  background: rgba(0, 0, 0, 0.5);
+  background: var(--status-closed);
 }
 
 .ccard-badge--upcoming::before,
@@ -331,7 +281,7 @@
   padding: 16px 20px 12px;
 }
 
-.ccard-cat {
+.ccard--event .ccard-category {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -342,7 +292,7 @@
   color: #888;
 }
 
-.ccard-cat-icon {
+.ccard--event .ccard-category-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -351,7 +301,7 @@
   height: 12px;
 }
 
-.ccard-cat-icon svg {
+.ccard--event .ccard-category-icon svg {
   width: 12px;
   height: 12px;
   opacity: 0.85;
@@ -366,7 +316,7 @@
   color: #000;
 }
 
-.ccard--event .ccard-desc {
+.ccard--event .ccard-description {
   display: -webkit-box;
   flex: 1;
   margin: 0;
@@ -508,7 +458,7 @@
     width: min(88vw, 320px);
   }
 
-  .ccard--event .ccard-img {
+  .ccard--event .ccard-image {
     height: 190px;
   }
 
@@ -531,17 +481,18 @@
  */
 
 /* Status tones for event statuses that have no competitions equivalent — "open" already reuses
-   `.competition-meta-value--open` from interior-pages.css unmodified. */
+   `.competition-meta-value--open` from interior-pages.css. Colours come from the shared status
+   palette (`--status-*` on .interior-page, D-08): upcoming = future, past = closed. */
 .event-detail-meta-grid .competition-meta-value--upcoming {
-  color: #0015ff;
+  color: var(--status-future);
 }
 
 .event-detail-meta-grid .competition-meta-value--past {
-  color: #64748b;
+  color: var(--status-closed);
 }
 
-/* Full-width hero image shown when an event has a `detailImage`; the dashed
-   `.competition-hero-image-placeholder` (interior-pages.css, unmodified) covers the empty case. */
+/* Full-width hero image shown only when an event has a `detailImage`; without one
+   the slot is not rendered at all (matches program detail, D-03). */
 .event-detail-hero-image {
   min-height: 320px;
   margin-bottom: 22px;

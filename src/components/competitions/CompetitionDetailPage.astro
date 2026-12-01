@@ -46,7 +46,13 @@ const { locale, siteSettings, currentLanguage } = Astro.props;
     </section>
 
     <div class="interior-wrap">
-      <div class="competition-hero-image-placeholder" role="img" aria-label="Competition hero image"></div>
+      <div
+        class="competition-hero-image"
+        role="img"
+        aria-label={locale.page.featureImageAlt}
+        data-i18n-aria-label="page.featureImageAlt"
+        style={`background-image:url('${locale.page.detailImage}')`}
+      ></div>
     </div>
 
     <section class="interior-wrap competition-detail-shell">

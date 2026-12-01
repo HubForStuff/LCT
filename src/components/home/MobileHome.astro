@@ -29,11 +29,7 @@ const { locale, languages, siteSettings } = Astro.props;
       aria-label={locale.ui.homeLabel}
       data-i18n-aria-label="ui.homeLabel"
     >
-      <BrandLogo
-        alt={siteSettings.siteName}
-        className="mob-brand-wordmark"
-        variant="mobile-wordmark"
-      />
+      <BrandLogo alt={siteSettings.siteName} className="mob-brand-image" />
     </a>
 
     <div class="mob-nav-actions">

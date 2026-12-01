@@ -1,0 +1,60 @@
+---
+interface Props {
+  variant: "competition" | "event";
+  modifiers?: Array<string | false | null | undefined>;
+  dataset: Record<string, string | number | boolean>;
+  href: string;
+  linkMode: "card" | "title";
+  status: { tone: string; label: string; i18nKey: string };
+  corner: { kind: "prize" | "date"; text: string; i18nKey: string };
+  watermark: { text: string; i18nKey?: string };
+  category: { text: string; i18nKey: string; iconMarkup?: string | null };
+  title: { text: string; i18nKey: string; id?: string; linkAttrs?: Record<string, string> };
+  description: { text: string; i18nKey: string };
+  cta: { label: string; i18nKey: string };
+}
+
+const { variant, modifiers = [], dataset, href, linkMode, status, corner, watermark, category, title, description, cta } = Astro.props;
+const dataAttrs = Object.fromEntries(Object.entries(dataset).map(([key, value]) => [`data-${key}`, value === true ? true : String(value)]));
+const cornerClass = corner.kind === "prize" ? "ccard-prize" : "ccard-date-badge";
+const Wrapper = linkMode === "card" ? "a" : "div";
+const wrapperAttrs = linkMode === "card"
+  ? { class: "ccard-link", href, "aria-labelledby": title.id }
+  : { class: "ccard-main" };
+---
+
+<article class:list={["ccard", `ccard--${variant}`, ...modifiers]} {...dataAttrs}>
+  <Wrapper {...wrapperAttrs}>
+    <div class="ccard-image">
+      <div class="ccard-grid"></div>
+      <span class:list={["ccard-badge", `ccard-badge--${status.tone}`]}>
+        <span data-i18n={status.i18nKey}>{status.label}</span>
+      </span>
+      <div class={cornerClass} data-i18n={corner.i18nKey}>{corner.text}</div>
+      <div class="ccard-watermark" data-i18n={watermark.i18nKey}>{watermark.text}</div>
+    </div>
+
+    <div class="ccard-body">
+      <div class="ccard-category">
+        {category.iconMarkup && <span class="ccard-category-icon" aria-hidden="true" set:html={category.iconMarkup}></span>}
+        <span data-i18n={category.i18nKey}>{category.text}</span>
+      </div>
+      {linkMode === "title" ? (
+        <h3 class="ccard-name" id={title.id}>
+          <a href={href} class="competition-name-link" data-i18n={title.i18nKey} {...title.linkAttrs}>{title.text}</a>
+        </h3>
+      ) : (
+        <h3 class="ccard-name" id={title.id} data-i18n={title.i18nKey}>{title.text}</h3>
+      )}
+      <p class="ccard-description" data-i18n={description.i18nKey}>{description.text}</p>
+    </div>
+  </Wrapper>
+
+  <div class="ccard-footer">
+    <slot name="meta" />
+    <div class="ccard-footer-btns">
+      <slot name="actions" />
+      <a class="ccard-apply" href={href}><span data-i18n={cta.i18nKey}>{cta.label}</span></a>
+    </div>
+  </div>
+</article>

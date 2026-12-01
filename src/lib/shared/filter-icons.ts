@@ -1,19 +1,20 @@
 // Inlined Lucide-style stroke SVGs shared by the competitions and events listings.
 // Moved verbatim out of CompetitionsPage.astro so both listings render identical chrome.
 
+// Status colours mirror --status-* in interior-pages.css (D-08).
 export const STATUS_FILTER_ICONS: Record<string, string> = {
   open:
-    '<svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.5" fill="#22c55e"></circle></svg>',
+    '<svg width="9" height="9" viewBox="0 0 9 9" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.5" fill="#0f9f58"></circle></svg>',
   future:
-    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.5" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 1.5"></circle></svg>',
+    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.5" stroke="#d97706" stroke-width="1.5" stroke-dasharray="2 1.5"></circle></svg>',
   closed:
-    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" stroke="#94a3b8" stroke-width="1.5"></rect><line x1="3" y1="4.5" x2="6" y2="4.5" stroke="#94a3b8" stroke-width="1.5"></line></svg>',
+    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" stroke="#64748b" stroke-width="1.5"></rect><line x1="3" y1="4.5" x2="6" y2="4.5" stroke="#64748b" stroke-width="1.5"></line></svg>',
   // Events use `upcoming`/`past` where competitions use `future`/`closed` — same icon markup,
   // added under the events vocabulary so both sets of keys resolve without renaming either.
   upcoming:
-    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.5" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="2 1.5"></circle></svg>',
+    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><circle cx="4.5" cy="4.5" r="3.5" stroke="#d97706" stroke-width="1.5" stroke-dasharray="2 1.5"></circle></svg>',
   past:
-    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" stroke="#94a3b8" stroke-width="1.5"></rect><line x1="3" y1="4.5" x2="6" y2="4.5" stroke="#94a3b8" stroke-width="1.5"></line></svg>',
+    '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true"><rect x="1" y="1" width="7" height="7" rx="1.5" stroke="#64748b" stroke-width="1.5"></rect><line x1="3" y1="4.5" x2="6" y2="4.5" stroke="#64748b" stroke-width="1.5"></line></svg>',
 };
 
 export const FOCUS_FILTER_ICONS: Record<string, string> = {

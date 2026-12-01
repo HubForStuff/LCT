@@ -32,7 +32,7 @@ Refinements (Tasks 1–8) are implemented, each reviewed clean. Events (area H) 
 | Form | White benefit cards; icons replace letter initials; colorful; hover changes only border; remove gray placeholder | ✅ Done | 12 Lucide icons; four existing tones kept. |
 | Form | Narrow the "By submitting…" area; move drafts note under Save in grey | ✅ Done | `.submit-note` max-width 340px; `.save-draft-hint`. |
 | Programs | List: remove description and right-side text | ✅ Done | `summary` cleared, all 3 locales. |
-| Programs | Detail: competition style; no Award card; Check Eligibility → simplified form | ✅ Done | Links to `/eligibility/?program=<slug>`. |
+| Programs | Detail: competition style; no Award card; Check Eligibility → simplified form | ✅ Done | Links to `/eligibility/?program=<slug>`. 2026-10-13 (D-05): header now uses the advisory-detail split layout (subtitle beside the title, not right-aligned under it). |
 | Eligibility | New lightweight form (program qualification) | ✅ Done (code) | Code-complete but NOT live — `Code.gs` undeployed, `PUBLIC_PREREG_SCRIPT_URL` unset. |
 | Events | List (larger cards, filters, no highlighted event), detail, application form | ✅ Done | Delivered via `docs/superpowers/plans/2026-07-23-events.md`: `/events/` lists two tabs (Trade Fairs / Summits) with counts derived from the CMS, Status + Region (China-by-location / LATAM-by-country) + Industry filters, month-grouped cards, no featured/highlighted block, and a "List Your Event" panel pointing at the contact modal. `/events/[slug]` detail pages match the competition-detail visual family (meta grid, no award card). `/event-application` is its own minimal form routed to a future "Event Applications" sheet in `Code.gs` (`formType=event-application`). **The collection ships seed content (25 entries: 14 trade fairs + 11 summits) pending Andre's real calendar** — see `src/content/events/README.md` for the editor constraints Keystatic replacement must respect. |
 
@@ -73,7 +73,7 @@ Deploy dependency (pre-existing, blocks the pre-registration, eligibility, AND e
 | **18** | Mega menu layout: match mockup HTML `mockup/1 - LATAMCHINATECH_desktop v 1million.htm` | ✅ Done | Fixed: added layout variants (standard, two-cards, events) with conditional rendering |
 | **19** | Mega menu content for all 5 sections (Advisory, Competitions, Events, Programs, Network) | ✅ Done | Fixed: updated all 3 locale files with mockup-matched content |
 | **20** | STATUS/FOCUS filter pills: check against `mockup/3 - Challenges__Competitions_v7.htm` | ✅ Done | Re-verified 2026-04-26: mockup pill sizing, `8px` filter bar gap, icon colors/opacity, active state, hover-only treatment, and 34px rendered pill height covered by browser/test assertions |
-| **21** | Small dot on top-left label (eyebrow area) | ✅ Done | Re-verified 2026-04-26: red dot renders before the localized eyebrow on `/competitions/` |
+| **21** | Small dot on top-left label (eyebrow area) | ✅ Done | Re-verified 2026-04-26: red dot renders before the localized eyebrow on `/competitions/`. 2026-10-13 (D-01): the dot was being deleted by the language script on Programs, Advisory, News and advisory/program detail; `data-i18n` now sits on an inner span on every eyebrow |
 | **22** | Tab fonts larger and bold | ✅ Done | Re-verified 2026-04-26: rendered tabs are `26px` / `800`; form-control font reset no longer overrides tab/filter/select typography |
 | **23** | "Featured Competition" text in Startup tab + red star | ✅ Done | Re-verified: startup featured tag now comes from competition content as "Featured Competition" |
 | **24** | Blue star on "Featured Challenge" in Corporate tab | ✅ Done | |
@@ -99,7 +99,7 @@ Deploy dependency (pre-existing, blocks the pre-registration, eligibility, AND e
 | **39** | "REPORT" tag in red; other categories in gray | ✅ Done | Added gray muted-tag rule for `.news-card-tag--muted` |
 | **40** | Bottom text in news cards 2pts smaller | ✅ Done | |
 | **41** | "All News & Insights" button before footer | ✅ Done | |
-| **42** | Subtitle balanced across two similar-length lines | ✅ Done | Added `text-wrap: balance` via `.page-subtitle--balanced` |
+| **42** | Subtitle balanced across two similar-length lines | ✅ Done | Added `text-wrap: balance` via `.page-subtitle--balanced` . 2026-12-01 (D-12): Competitions and Events listings now carry a short balanced subtitle beside the title; `.page-header-inner--title-first` keeps the title on one line at every desktop width (≥990px), as in mockup 3, and the subtitle takes the remaining space. |
 | **43** | Red dot next to "Latest", consistent pattern | ✅ Done | |
 
 ## DEEP DIVE — NEWS ARTICLE
@@ -119,7 +119,7 @@ Deploy dependency (pre-existing, blocks the pre-registration, eligibility, AND e
 | **49** | Remove eyebrow; back link: arrow, 2pts smaller, gray | ✅ Done | Added muted back-link styling for `news-back-link--muted` |
 | **50** | Top focus area icons/tags | ✅ Done | |
 | **51** | Remove "GTC" watermark | ✅ Done | |
-| **52** | Wide photo placeholder | ✅ Done | Added visible placeholder block styling (`min-height`, border radius, background) |
+| **52** | Wide photo placeholder | ✅ Done | Added visible placeholder block styling (`min-height`, border radius, background). 2026-10-13 (D-03): the wide slot now shows the competition's `detailImage` (same 320px / 24px size); event detail hides the slot when there is no image |
 | **53** | "Open Now" pulsing circle; compact apply button with white text | ✅ Done | |
 | **54** | Reduce height of status/timeline/track/focus meta cards | ✅ Done | Reduced card padding for lighter, shorter meta cards |
 | **55** | "View All" link back to competitions | ✅ Done | |

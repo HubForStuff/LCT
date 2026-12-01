@@ -20,6 +20,7 @@ import type {
   EventMonthGroup,
   EventTab,
   EventsPageContent,
+  EventsPageSource,
 } from "./types";
 
 const keystaticReader = createReader(process.cwd(), keystaticConfig);
@@ -42,11 +43,6 @@ const localeFieldByCode = {
   HomepageLocaleCode,
   keyof Pick<EventCollectionEntry, "en" | "br" | "cn">
 >;
-
-type EventTabConfig = {
-  id: string;
-  label: string;
-};
 
 function buildEventHref(slug: string): string {
   return `/events/${slug}/`;
@@ -104,7 +100,7 @@ function buildListingCard(entry: EventCollectionEntry, code: HomepageLocaleCode)
 function buildTabs(
   entries: EventCollectionEntry[],
   code: HomepageLocaleCode,
-  tabConfig: EventTabConfig[],
+  tabConfig: EventsPageSource["tabs"],
 ): EventTab[] {
   return tabConfig.map((tab) => {
     const cards = sortByDate(
@@ -130,9 +126,7 @@ export async function getEventsListingPageData(): Promise<EventListingPageData> 
     HOMEPAGE_LOCALE_CODES.map((code) => {
       const locale = INTERIOR_LOCALES[code];
       const homepageLocale = homepageData.localizedContent[code];
-      const source = locale.eventsPage as unknown as Omit<EventsPageContent, "tabs"> & {
-        tabs: EventTabConfig[];
-      };
+      const source = locale.eventsPage;
 
       const page: EventsPageContent = {
         ...source,
@@ -202,67 +196,9 @@ const detailCopyByCode: Record<HomepageLocaleCode, EventDetailCopy> = {
   },
 };
 
-// Keys must stay in sync with eventsPage.industryFilters (Task 4, Step 3) and with
-// FOCUS_FILTER_ICONS, so the detail page, the filter pill, and the icon never disagree. Labels
-// are copied verbatim from src/content/interior-pages/locales/{en,br,cn}.json's
-// eventsPage.industryFilters block (minus the "all" entry) so the two never drift apart. The BR
-// column is diacritic-free ASCII, matching every other BR string in this repo.
-const INDUSTRY_LABELS: Record<HomepageLocaleCode, Record<string, string>> = {
-  EN: {
-    ai: "AI",
-    biotech: "Biotech",
-    "deep-tech": "Deep Tech",
-    education: "Education",
-    "energy-and-climate": "Energy & Climate",
-    entertainment: "Entertainment",
-    fintech: "Fintech",
-    "food-and-agritech": "Food & Agritech",
-    healthtech: "Healthtech",
-    manufacturing: "Manufacturing",
-    "media-and-community": "Media",
-    mobility: "Mobility",
-    proptech: "Proptech",
-    robotics: "Robotics",
-    security: "Security",
-    other: "Other",
-  },
-  BR: {
-    ai: "AI",
-    biotech: "Biotech",
-    "deep-tech": "Deep Tech",
-    education: "Educacao",
-    "energy-and-climate": "Energia e Clima",
-    entertainment: "Entretenimento",
-    fintech: "Fintech",
-    "food-and-agritech": "Food & AgriTech",
-    healthtech: "Healthtech",
-    manufacturing: "Manufatura",
-    "media-and-community": "Midia",
-    mobility: "Mobilidade",
-    proptech: "Proptech",
-    robotics: "Robotica",
-    security: "Seguranca",
-    other: "Outros",
-  },
-  CN: {
-    ai: "AI",
-    biotech: "生物科技",
-    "deep-tech": "深科技",
-    education: "教育",
-    "energy-and-climate": "能源与气候",
-    entertainment: "娱乐",
-    fintech: "金融科技",
-    "food-and-agritech": "食品与农业科技",
-    healthtech: "健康科技",
-    manufacturing: "制造业",
-    "media-and-community": "媒体",
-    mobility: "出行",
-    proptech: "地产科技",
-    robotics: "机器人",
-    security: "安全",
-    other: "其他",
-  },
-};
+function getIndustryLabel(code: HomepageLocaleCode, industry: string): string {
+  return INTERIOR_LOCALES[code].eventsPage.industryFilters.find((filter) => filter.value === industry)?.label ?? industry;
+}
 
 function buildDetail(entry: EventCollectionEntry, code: HomepageLocaleCode): EventDetail {
   const localized = entry[localeFieldByCode[code]];
@@ -281,7 +217,7 @@ function buildDetail(entry: EventCollectionEntry, code: HomepageLocaleCode): Eve
     dateLabel: localized.dateLabel,
     location: entry.location,
     industry: entry.industry,
-    industryLabel: INDUSTRY_LABELS[code][entry.industry] ?? entry.industry,
+    industryLabel: getIndustryLabel(code, entry.industry),
     flagship: entry.flagship,
     booth: entry.booth,
     detailImage: entry.detailImage ?? "",
@@ -307,10 +243,7 @@ export async function getEventDetailPageData(slug: string): Promise<EventDetailP
     HOMEPAGE_LOCALE_CODES.map((code) => {
       const interior = INTERIOR_LOCALES[code];
       const homepageLocale = homepageData.localizedContent[code];
-      // Cast for the same reason getEventsListingPageData casts `locale.eventsPage`: the shared
-      // InteriorPageLocaleContent type doesn't declare the events-specific keys (known-noise
-      // LSP diagnostic "Property 'eventsPage' does not exist").
-      const eventsMeta = (interior.eventsPage as unknown as EventsPageContent).meta;
+      const eventsMeta = interior.eventsPage.meta;
       const page = buildDetail(target, code);
 
       const routeLocale: EventDetailRouteLocale = {

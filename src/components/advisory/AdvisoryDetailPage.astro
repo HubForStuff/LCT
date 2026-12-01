@@ -40,10 +40,12 @@ const { page, detail } = locale;
 
         <div class="page-header-inner page-header-inner--split">
           <div>
-            <div class="page-eyebrow" data-i18n="page.eyebrow">
-              <span class="dot"></span>
-              {page.eyebrow}
-            </div>
+            {page.eyebrow && (
+              <div class="page-eyebrow">
+                <span class="dot"></span>
+                <span data-i18n="page.eyebrow">{page.eyebrow}</span>
+              </div>
+            )}
             <h1 class="page-title" data-i18n="page.title">{page.title}</h1>
           </div>
           <p class="page-subtitle page-subtitle--wide page-subtitle--balanced" data-i18n="page.summary">
@@ -54,7 +56,7 @@ const { page, detail } = locale;
     </section>
 
     {page.heroImage && (
-      <section class="interior-wrap">
+      <section class="interior-wrap advisory-detail-hero">
         <div
           class="news-article-hero-image"
           role="img"
