@@ -200,6 +200,13 @@ const programOptions = locale.programOptions;
 
   // ---- Eligibility submission wiring ----
   import { submitEligibility } from "../../lib/eligibility/submit.mjs";
+  import {
+    readLocalizedContent,
+    readStoredLanguage,
+    resolveLanguage,
+    getPageCopy,
+    isValidEmail,
+  } from "../../lib/forms/client.mjs";
 
   const eligibilityForm = document.querySelector("[data-eligibility-form]");
   if (eligibilityForm instanceof HTMLFormElement) {
@@ -208,13 +215,9 @@ const programOptions = locale.programOptions;
     const submitBtn = eligibilityForm.querySelector("[data-eligibility-submit]");
     const successPanel = document.querySelector("[data-eligibility-success]");
 
-    const island = document.getElementById("localized-content");
-    const content = island ? JSON.parse(island.textContent || "{}") : {};
-    const lang = () => {
-      const code = window.localStorage.getItem("preferredLanguage") || "EN";
-      return content[code] ? code : (content.EN ? "EN" : Object.keys(content)[0]);
-    };
-    const copy = () => (content[lang()] && content[lang()].page) || {};
+    const content = readLocalizedContent();
+    const lang = () => resolveLanguage(content, readStoredLanguage());
+    const copy = () => getPageCopy(content, lang());
     const submissionCopy = () => copy().submission || {};
 
     const setStatus = (type, message) => {
@@ -230,14 +233,16 @@ const programOptions = locale.programOptions;
     };
 
     const validate = () =>
-      Boolean(fieldValue("program") && fieldValue("name") && fieldValue("email") && fieldValue("company"));
+      Boolean(fieldValue("program") && fieldValue("name") && isValidEmail(fieldValue("email")) && fieldValue("company"));
 
     eligibilityForm.addEventListener("submit", async (event) => {
       event.preventDefault();
       const sc = submissionCopy();
       if (eligibilityForm.querySelector('[name="botcheck"]')?.checked) return;
       if (!validate()) {
-        setStatus("error", sc.validationMessage || "Please complete the required fields.");
+        setStatus("error", fieldValue("name") && !isValidEmail(fieldValue("email"))
+          ? (sc.emailMessage || "Please enter a valid email address.")
+          : (sc.validationMessage || "Please complete the required fields."));
         return;
       }
 
@@ -267,6 +272,7 @@ const programOptions = locale.programOptions;
         if (successPanel instanceof HTMLElement) successPanel.hidden = false;
         setStatus("", "");
       } else {
+        if (result.error === "not-configured") console.warn("Form endpoint not configured: set PUBLIC_PREREG_SCRIPT_URL at build time.");
         setStatus("error", sc.errorMessage || "We could not submit the form. Please try again.");
       }
     });

@@ -42,7 +42,7 @@ Open questions carried to the user:
 - Selected benefit card is now signalled by border + bolder label only (no fill) — a literal reading of "hover changes only the border"; a stronger selected treatment is possible if wanted.
 - Events open items — resolved 2026-07-23: "Book a Booth" and "List Your Event" both point at the existing contact modal; the event application sits behind the detail-page hop (list → detail → apply). Confirmed by the user; Andre may still override either.
 
-Deploy dependency (pre-existing, blocks the pre-registration, eligibility, AND event-application forms going live): deploy `scripts/apps-script/Code.gs` and set `PUBLIC_PREREG_SCRIPT_URL`. One deploy now covers all three `formType` routes (`pre-registration` → Submissions, `eligibility` → Eligibility, `event-application` → Event Applications).
+Deploy dependency (pre-existing, blocks the pre-registration, eligibility, AND event-application forms going live): deploy `scripts/apps-script/Code.gs` and set `PUBLIC_PREREG_SCRIPT_URL`. One deploy now covers all three `formType` routes (`pre-registration` → Submissions, `eligibility` → Eligibility, `event-application` → Event Applications). 2026-12-02 (code audit A-01–A-09): `deploy.yml` now passes `PUBLIC_*` from GitHub Actions **Variables** (not Secrets), so set `PUBLIC_PREREG_SCRIPT_URL` and `PUBLIC_WEB3FORMS_ACCESS_KEY` there; redeploy `Code.gs` as a new version FIRST (see `scripts/apps-script/README.md`). The build now warns when either is unset, and unconfigured forms show the localized error instead of posting to a placeholder URL.
 
 ## LANDING PAGE
 

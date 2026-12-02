@@ -5,9 +5,9 @@
 export const CONTACT_ENDPOINT = "https://api.web3forms.com/submit";
 
 export const CONTACT_ACCESS_KEY =
-  import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY ?? "REPLACE_WITH_WEB3FORMS_ACCESS_KEY";
+  import.meta.env.PUBLIC_WEB3FORMS_ACCESS_KEY || "REPLACE_WITH_WEB3FORMS_ACCESS_KEY";
 
 export const CONTACT_SUBJECT = "New contact request — LATAM China Tech";
 
 // Empty string disables hCaptcha entirely (honeypot remains the default bot protection).
-export const HCAPTCHA_SITE_KEY = import.meta.env.PUBLIC_HCAPTCHA_SITE_KEY ?? "";
+export const HCAPTCHA_SITE_KEY = import.meta.env.PUBLIC_HCAPTCHA_SITE_KEY || "";

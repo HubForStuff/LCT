@@ -1,7 +1,8 @@
 // tests/pre-registration-files.test.mjs
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validateFileSizes, fileToBase64, MAX_FILE_BYTES, MAX_TOTAL_BYTES } from "../src/lib/pre-registration/files.mjs";
+import { validateFileSizes, fileToBase64, MAX_FILE_BYTES, MAX_TOTAL_BYTES, MAX_SUPP_FILES } from "../src/lib/pre-registration/files.mjs";
 
 test("accepts files within caps", () => {
   const result = validateFileSizes([{ name: "deck.pdf", size: 5_000_000 }, { name: "extra.pdf", size: 1_000_000 }]);
@@ -34,4 +35,11 @@ test("fileToBase64 encodes bytes via an injected reader", async () => {
   }
   const b64 = await fileToBase64(fakeFile, () => new FakeReader());
   assert.equal(b64, "aGk=");
+});
+
+test("client MAX_SUPP_FILES matches the Apps Script server limit", () => {
+  const gs = readFileSync(new URL("../scripts/apps-script/Code.gs", import.meta.url), "utf8");
+  const server = Number(gs.match(/var MAX_SUPP_FILES = (\d+);/)[1]);
+  assert.equal(MAX_SUPP_FILES, server);
+  assert.equal(MAX_SUPP_FILES, 10);
 });

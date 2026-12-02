@@ -11,6 +11,65 @@ var ELIGIBILITY_SHEET_NAME = "Eligibility";
 var EVENT_APPLICATION_SHEET_NAME = "Event Applications";
 var DRIVE_FOLDER_NAME = "Pre-Registration Uploads";
 
+// A Google Sheets cell holds at most 50,000 characters.
+var MAX_CELL_CHARS = 50000;
+var MAX_SUPP_FILES = 10;
+// base64 length of the 20MB per-file cap enforced client-side (src/lib/pre-registration/files.mjs).
+var MAX_FILE_BASE64_CHARS = Math.ceil((20 * 1024 * 1024) / 3) * 4;
+// Uploaded files stay private to the script owner (who also owns the sheet). Set to true only
+// if reviewers outside that account must open the links without being added to the folder.
+var SHARE_UPLOADS_PUBLICLY = false;
+
+var REQUIRED_FIELDS = {
+  "pre-registration": ["projectName", "email"],
+  "eligibility": ["name", "email"],
+  "event-application": ["name", "email"]
+};
+
+function normalizeFormType_(formType) {
+  return formType === "eligibility" || formType === "event-application" ? formType : "pre-registration";
+}
+
+function missingFields_(formType, p) {
+  var required = REQUIRED_FIELDS[formType] || [];
+  var missing = [];
+  for (var i = 0; i < required.length; i++) {
+    if (!String(p[required[i]] || "").trim()) missing.push(required[i]);
+  }
+  return missing;
+}
+
+function validateFiles_(p) {
+  var count = parseInt(p.suppFile_count || "0", 10) || 0;
+  if (count > MAX_SUPP_FILES) return "Too many supplementary files (max " + MAX_SUPP_FILES + ").";
+  var payloads = [p.deckFile_base64];
+  for (var i = 0; i < count; i++) payloads.push(p["suppFile_base64_" + i]);
+  for (var j = 0; j < payloads.length; j++) {
+    if (payloads[j] && String(payloads[j]).length > MAX_FILE_BASE64_CHARS) return "A file exceeds the 20MB limit.";
+  }
+  return "";
+}
+
+// Text starting with = + - @ (or a tab/CR) would be evaluated as a formula. A leading
+// apostrophe makes Sheets store it as literal text (the apostrophe itself is not displayed).
+function sanitizeCell_(value) {
+  if (value instanceof Date) return value;
+  var text = String(value == null ? "" : value);
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  if (text.length > MAX_CELL_CHARS) text = text.slice(0, MAX_CELL_CHARS - 15) + " [truncated]";
+  return text;
+}
+
+// The raw-JSON audit column must never contain file bodies: base64 payloads overflow a cell.
+function rawJson_(p) {
+  var copy = {};
+  for (var key in p) {
+    if (!Object.prototype.hasOwnProperty.call(p, key)) continue;
+    copy[key] = /_base64(_\d+)?$/.test(key) ? "[omitted " + String(p[key]).length + " chars]" : p[key];
+  }
+  return JSON.stringify(copy);
+}
+
 var SHEET_COLUMNS = [
   "Submitted At", "Submission ID", "Language", "Competition Slug", "Competition Name",
   "Project Name", "Project Introduction", "Competition Field", "Company Headquarters",
@@ -61,61 +120,63 @@ function routeForFormType(formType) {
 }
 
 function doPost(e) {
+  var lock = LockService.getScriptLock();
   try {
     var p = (e && e.parameter) || {};
+    var formType = normalizeFormType_(p.formType);
+    var missing = missingFields_(formType, p);
+    if (missing.length) return json_({ ok: false, error: "Missing required fields: " + missing.join(", ") });
 
-    if (p.formType === "eligibility") {
-      var eligibilityRow = [
+    var row;
+    if (formType === "eligibility") {
+      row = [
         new Date(),
         p.submissionId || "", p.language || "", p.programSlug || "", p.programName || "",
         p.name || "", p.email || "", p.company || "", p.message || ""
       ];
-      appendRow_(routeForFormType(p.formType), eligibilityRow);
-      return json_({ ok: true });
-    }
-
-    if (p.formType === "event-application") {
-      var eventRow = [
+    } else if (formType === "event-application") {
+      row = [
         new Date(),
         p.submissionId || "", p.language || "", p.eventSlug || "", p.eventName || "",
         p.name || "", p.email || "", p.company || "", p.message || ""
       ];
-      appendRow_(routeForFormType(p.formType), eventRow);
-      return json_({ ok: true });
+    } else {
+      var fileError = validateFiles_(p);
+      if (fileError) return json_({ ok: false, error: fileError });
+
+      var folder = getUploadFolder_();
+      var deckLink = String(p.deckLink || "");
+      if (p.deckFile_base64) {
+        deckLink = saveFile_(folder, p.deckFile_base64, p.deckFile_type, p.deckFile_name || "pitch-deck");
+      }
+      var suppLinks = [];
+      var suppCount = parseInt(p.suppFile_count || "0", 10) || 0;
+      for (var i = 0; i < suppCount; i++) {
+        var b64 = p["suppFile_base64_" + i];
+        if (!b64) continue;
+        suppLinks.push(saveFile_(folder, b64, p["suppFile_type_" + i], p["suppFile_name_" + i] || ("file-" + i)));
+      }
+      row = [
+        new Date(),
+        p.submissionId || "", p.language || "", p.competitionSlug || "", p.competitionName || "",
+        p.projectName || "", p.projectIntro || "", p.compField || "", p.companyHeadquarters || "",
+        p.compLocation || "", p.compFullName || "", p.officeAddress || "", p.applicantName || "",
+        p.gender || "", p.dob || "", p.nationality || "", p.university || "", p.degree || "",
+        p.wechat || "", p.linkedin || "", p.email || "", p.elevatorPitch || "", p.projectOverview || "",
+        p.productFeatures || "", p.businessModel || "", p.teamIntroduction || "", p.investmentValue || "",
+        p.fundingAmountRequested || "", p.benefits || "", p.hearAbout || "", p.beijingPlan || "",
+        p.incorporationTimeline || "", deckLink, suppLinks.join("\n"), p.userAgent || "", p.referrer || "",
+        rawJson_(p)
+      ];
     }
 
-    var folder = getUploadFolder_();
-
-    var deckLink = String(p.deckLink || "");
-    if (p.deckFile_base64) {
-      deckLink = saveFile_(folder, p.deckFile_base64, p.deckFile_type, p.deckFile_name || "pitch-deck");
-    }
-
-    var suppLinks = [];
-    var suppCount = parseInt(p.suppFile_count || "0", 10) || 0;
-    for (var i = 0; i < suppCount; i++) {
-      var b64 = p["suppFile_base64_" + i];
-      if (!b64) continue;
-      suppLinks.push(saveFile_(folder, b64, p["suppFile_type_" + i], p["suppFile_name_" + i] || ("file-" + i)));
-    }
-
-    var row = [
-      new Date(),
-      p.submissionId || "", p.language || "", p.competitionSlug || "", p.competitionName || "",
-      p.projectName || "", p.projectIntro || "", p.compField || "", p.companyHeadquarters || "",
-      p.compLocation || "", p.compFullName || "", p.officeAddress || "", p.applicantName || "",
-      p.gender || "", p.dob || "", p.nationality || "", p.university || "", p.degree || "",
-      p.wechat || "", p.linkedin || "", p.email || "", p.elevatorPitch || "", p.projectOverview || "",
-      p.productFeatures || "", p.businessModel || "", p.teamIntroduction || "", p.investmentValue || "",
-      p.fundingAmountRequested || "", p.benefits || "", p.hearAbout || "", p.beijingPlan || "",
-      p.incorporationTimeline || "", deckLink, suppLinks.join("\n"), p.userAgent || "", p.referrer || "",
-      JSON.stringify(p)
-    ];
-
-    appendRow_(routeForFormType(p.formType), row);
+    lock.waitLock(30000);
+    appendRow_(routeForFormType(formType), row);
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message ? err.message : err) });
+  } finally {
+    lock.releaseLock();
   }
 }
 
@@ -123,7 +184,7 @@ function appendRow_(route, row) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sheet = ss.getSheetByName(route.sheetName) || ss.insertSheet(route.sheetName);
   if (sheet.getLastRow() === 0) sheet.appendRow(route.columns);
-  sheet.appendRow(row);
+  sheet.appendRow(row.map(sanitizeCell_));
 }
 
 function getUploadFolder_() {
@@ -135,7 +196,7 @@ function saveFile_(folder, base64, mimeType, name) {
   var bytes = Utilities.base64Decode(base64);
   var blob = Utilities.newBlob(bytes, mimeType || "application/octet-stream", name);
   var file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  if (SHARE_UPLOADS_PUBLICLY) file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getUrl();
 }
 

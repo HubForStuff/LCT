@@ -40,6 +40,7 @@ export type EligibilityPageCopy = {
     successMessage: string;
     errorMessage: string;
     validationMessage: string;
+    emailMessage: string;
   };
 };
 
@@ -88,6 +89,7 @@ const ELIGIBILITY_COPY: Record<HomepageLocaleCode, EligibilityPageCopy> = {
       successMessage: "Thanks — we've received your details and will be in touch.",
       errorMessage: "We could not submit the form. Please try again.",
       validationMessage: "Please complete the required fields.",
+      emailMessage: "Please enter a valid email address.",
     },
   },
   BR: {
@@ -116,6 +118,7 @@ const ELIGIBILITY_COPY: Record<HomepageLocaleCode, EligibilityPageCopy> = {
       successMessage: "Obrigado — recebemos seus dados e entraremos em contato.",
       errorMessage: "Nao foi possivel enviar o formulario. Tente novamente.",
       validationMessage: "Preencha os campos obrigatorios.",
+      emailMessage: "Informe um endereco de e-mail valido.",
     },
   },
   CN: {
@@ -143,6 +146,7 @@ const ELIGIBILITY_COPY: Record<HomepageLocaleCode, EligibilityPageCopy> = {
       successMessage: "感谢——我们已收到您的信息，会尽快与您联系。",
       errorMessage: "无法提交表单，请重试。",
       validationMessage: "请填写必填字段。",
+      emailMessage: "请输入有效的电子邮箱地址。",
     },
   },
 };

@@ -32,6 +32,11 @@ jobs:
       
       - name: Build site
         run: npm run build
+        env:
+          PUBLIC_WEB3FORMS_ACCESS_KEY: ${{ vars.PUBLIC_WEB3FORMS_ACCESS_KEY }}
+          PUBLIC_HCAPTCHA_SITE_KEY: ${{ vars.PUBLIC_HCAPTCHA_SITE_KEY }}
+          PUBLIC_PREREG_SCRIPT_URL: ${{ vars.PUBLIC_PREREG_SCRIPT_URL }}
+          PUBLIC_ENABLE_AI_ASSISTANCE: ${{ vars.PUBLIC_ENABLE_AI_ASSISTANCE }}
       
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

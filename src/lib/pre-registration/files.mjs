@@ -1,6 +1,8 @@
 // src/lib/pre-registration/files.mjs
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_TOTAL_BYTES = 35 * 1024 * 1024;
+/** Must match MAX_SUPP_FILES in scripts/apps-script/Code.gs (a test enforces this). */
+export const MAX_SUPP_FILES = 10;
 
 /**
  * @param {{ name: string, size: number }[]} files

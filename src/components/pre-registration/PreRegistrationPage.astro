@@ -875,7 +875,15 @@ const aiTextareaFields = [
 
   // ---- Pre-registration submission wiring ----
   import { submitPreRegistration } from "../../lib/pre-registration/submit.mjs";
-  import { validateFileSizes, fileToBase64 } from "../../lib/pre-registration/files.mjs";
+  import {
+    readLocalizedContent,
+    readStoredLanguage,
+    resolveLanguage,
+    getPageCopy,
+    isValidEmail,
+  } from "../../lib/forms/client.mjs";
+  import { isConfiguredAppsScriptEndpoint } from "../../lib/forms/apps-script-submit.mjs";
+  import { validateFileSizes, fileToBase64, MAX_SUPP_FILES } from "../../lib/pre-registration/files.mjs";
 
   const preregForm = document.querySelector("[data-prereg-form]");
   if (preregForm instanceof HTMLFormElement) {
@@ -887,13 +895,9 @@ const aiTextareaFields = [
     const draftConfirmEl = document.querySelector("[data-save-draft-confirmation]");
     const DRAFT_KEY = "preRegistrationDraft";
 
-    const island = document.getElementById("localized-content");
-    const content = island ? JSON.parse(island.textContent || "{}") : {};
-    const lang = () => {
-      const code = window.localStorage.getItem("preferredLanguage") || "EN";
-      return content[code] ? code : (content.EN ? "EN" : Object.keys(content)[0]);
-    };
-    const copy = () => (content[lang()] && content[lang()].preRegistrationPage) || {};
+    const content = readLocalizedContent();
+    const lang = () => resolveLanguage(content, readStoredLanguage());
+    const copy = () => getPageCopy(content, lang());
     const submissionCopy = () => copy().submission || {};
     const draftCopy = () => copy().saveDraft || {};
 
@@ -964,6 +968,7 @@ const aiTextareaFields = [
     };
     const validate = () => {
       for (const name of REQUIRED) { if (!fieldValue(name)) return false; }
+      if (!isValidEmail(fieldValue("email"))) return false;
       const benefits = preregForm.querySelectorAll('input[name="benefits"]:checked');
       if (benefits.length === 0) return false;
       const deck = preregForm.querySelector("[data-deck-file-input]");
@@ -978,7 +983,14 @@ const aiTextareaFields = [
       event.preventDefault();
       const sc = submissionCopy();
       if (preregForm.querySelector('[name="botcheck"]')?.checked) { /* bot */ return; }
-      if (!validate()) { setStatus("error", sc.validationMessage || "Please complete required fields."); return; }
+      if (!validate()) {
+        const emailBad = !isValidEmail(fieldValue("email"));
+        const fieldsOk = REQUIRED.every((name) => fieldValue(name));
+        setStatus("error", emailBad && fieldsOk
+          ? (sc.emailMessage || "Please enter a valid email address.")
+          : (sc.validationMessage || "Please complete required fields."));
+        return;
+      }
 
       const deckInput = preregForm.querySelector("[data-deck-file-input]");
       const suppInput = preregForm.querySelector('input[name="suppFile"]');
@@ -986,6 +998,12 @@ const aiTextareaFields = [
       const suppFiles = suppInput instanceof HTMLInputElement && suppInput.files ? Array.from(suppInput.files) : [];
       const sizeCheck = validateFileSizes([...deckFiles, ...suppFiles].map((f) => ({ name: f.name, size: f.size })));
       if (!sizeCheck.ok) { setStatus("error", sizeCheck.error); return; }
+      if (suppFiles.length > MAX_SUPP_FILES) { setStatus("error", sc.tooManyFilesMessage || `You can upload at most ${MAX_SUPP_FILES} supplementary files.`); return; }
+      if (!isConfiguredAppsScriptEndpoint(endpoint)) {
+        console.warn("Form endpoint not configured: set PUBLIC_PREREG_SCRIPT_URL at build time.");
+        setStatus("error", sc.errorMessage || "We could not submit the form. Please try again.");
+        return;
+      }
 
       if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
       setStatus("pending", sc.uploadPendingMessage || "Uploading...");
@@ -1036,6 +1054,7 @@ const aiTextareaFields = [
         if (successPanel instanceof HTMLElement) successPanel.hidden = false;
         setStatus("", "");
       } else {
+        if (result.error === "not-configured") console.warn("Form endpoint not configured: set PUBLIC_PREREG_SCRIPT_URL at build time.");
         setStatus("error", sc.errorMessage || "We could not submit the form. Please try again.");
       }
     });

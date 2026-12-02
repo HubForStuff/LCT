@@ -27,6 +27,7 @@ const SHEET_COLUMNS_FROM_TS = colArrayMatch[1]
   .map((s) => s.replace(/"/g, ""));
 
 let html = "";
+let eligibilityHtml = "";
 
 before(() => {
   const outDir = mkdtempSync(resolve(tmpdir(), "prereg-build-"));
@@ -40,6 +41,23 @@ before(() => {
     `Astro build failed.\nSTDOUT:\n${build.stdout}\nSTDERR:\n${build.stderr}`,
   );
   html = readFileSync(resolve(outDir, "pre-registration", "index.html"), "utf8");
+  eligibilityHtml = readFileSync(resolve(outDir, "eligibility", "index.html"), "utf8");
+});
+
+const island = (page) => JSON.parse(page.match(/<script id="localized-content"[^>]*>([\s\S]*?)<\/script>/)[1]);
+
+test("route payload ships localized submission copy (incl. email and file-limit messages) in every language", () => {
+  const content = island(html);
+  for (const code of ["EN", "BR", "CN"]) {
+    const submission = content[code].page.submission;
+    for (const key of ["validationMessage", "emailMessage", "tooManyFilesMessage"]) {
+      assert.ok(submission[key]?.trim(), `pre-registration ${code} submission.${key}`);
+    }
+    assert.match(content[code].page.fields.supplementaryMaterialsHint, /10/, `${code} hint mentions the max`);
+  }
+  assert.doesNotMatch(content.BR.page.submission.emailMessage + content.BR.page.submission.tooManyFilesMessage, /[^\x00-\x7F]/);
+  const eligibility = island(eligibilityHtml);
+  for (const code of ["EN", "BR", "CN"]) assert.ok(eligibility[code].page.submission.emailMessage?.trim(), `eligibility ${code} emailMessage`);
 });
 
 test("form wires the Apps Script endpoint placeholder and honeypot", () => {

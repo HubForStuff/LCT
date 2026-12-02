@@ -262,6 +262,8 @@ export type PreRegistrationPageContent = {
     successMessage: string;
     errorMessage: string;
     validationMessage: string;
+    emailMessage: string;
+    tooManyFilesMessage: string;
   };
   saveDraft: {
     hint: string;

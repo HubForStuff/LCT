@@ -352,7 +352,7 @@
       "pitchingDeckUploadLabel": "点击上传你的 Pitch Deck",
       "pitchingDeckUploadSubtext": "PDF、PPT 或 PPTX，最大 20MB",
       "supplementaryMaterials": "补充材料",
-      "supplementaryMaterialsHint": "可选：视频、Demo、报告",
+      "supplementaryMaterialsHint": "可选：视频、Demo、报告（最多 10 个文件）",
       "supplementaryMaterialsUploadLabel": "上传补充材料",
       "supplementaryMaterialsUploadSubtext": "任意格式：视频、Demo、报告、专利等",
       "expectedBenefits": "你希望获得什么支持？",
@@ -384,7 +384,9 @@
       "submittingMessage": "正在提交申请...",
       "successMessage": "申请已提交。我们的团队将与你联系并说明下一步。",
       "errorMessage": "表单提交失败。请重试。",
-      "validationMessage": "请完成必填字段并上传路演材料（或粘贴材料链接）后再提交。"
+      "validationMessage": "请完成必填字段并上传路演材料（或粘贴材料链接）后再提交。",
+      "emailMessage": "请输入有效的电子邮箱地址。",
+      "tooManyFilesMessage": "补充材料最多可上传 10 个文件，请删减后重试。"
     },
     "saveDraft": {
       "hint": "草稿仅保存在此浏览器中（不保存文件）。",

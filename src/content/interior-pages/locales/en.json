@@ -352,7 +352,7 @@
       "pitchingDeckUploadLabel": "Click to upload your Pitch Deck",
       "pitchingDeckUploadSubtext": "PDF, PPT or PPTX — Maximum 20MB",
       "supplementaryMaterials": "Supplementary Materials",
-      "supplementaryMaterialsHint": "Optional — videos, demos, reports",
+      "supplementaryMaterialsHint": "Optional — videos, demos, reports (max 10 files)",
       "supplementaryMaterialsUploadLabel": "Upload supplementary materials",
       "supplementaryMaterialsUploadSubtext": "Any format — videos, demos, reports, patents",
       "expectedBenefits": "What do you expect to receive?",
@@ -384,7 +384,9 @@
       "submittingMessage": "Submitting application...",
       "successMessage": "Application submitted. Our team will contact you with next steps.",
       "errorMessage": "We could not submit the form. Please try again.",
-      "validationMessage": "Please complete the required fields and upload a pitch deck (or paste a deck link) before submitting."
+      "validationMessage": "Please complete the required fields and upload a pitch deck (or paste a deck link) before submitting.",
+      "emailMessage": "Please enter a valid email address.",
+      "tooManyFilesMessage": "You can upload at most 10 supplementary files. Remove some and try again."
     },
     "saveDraft": {
       "hint": "Drafts are saved in this browser only (files aren't saved).",

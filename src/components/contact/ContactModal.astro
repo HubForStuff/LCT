@@ -66,6 +66,7 @@ const hcaptchaEnabled = HCAPTCHA_SITE_KEY.length > 0;
 
 <script>
   import { submitContact } from "../../lib/contact/submit.mjs";
+  import { readStoredLanguage, isConfiguredWeb3FormsKey } from "../../lib/forms/client.mjs";
 
   const modal = document.getElementById("contact-modal");
   if (modal) {
@@ -81,7 +82,7 @@ const hcaptchaEnabled = HCAPTCHA_SITE_KEY.length > 0;
     const island = document.getElementById("contact-i18n");
     const copy = island ? JSON.parse(island.textContent || "{}") : {};
     const validLang = (code) => (copy[code] ? code : "EN");
-    const currentLang = () => validLang(window.localStorage.getItem("preferredLanguage") || "EN");
+    const currentLang = () => validLang(readStoredLanguage() || "EN");
     const langCopy = () => copy[currentLang()] || copy.EN || {};
 
     const applyLang = (code) => {
@@ -181,6 +182,11 @@ const hcaptchaEnabled = HCAPTCHA_SITE_KEY.length > 0;
       const message = String(data.message || "").trim();
       if (!name || !email || !message) { setStatus("error", c.requiredError); return; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setStatus("error", c.emailError); return; }
+      if (!isConfiguredWeb3FormsKey(data.access_key)) {
+        console.warn("Contact form not configured: set PUBLIC_WEB3FORMS_ACCESS_KEY at build time.");
+        setStatus("error", c.errorBody);
+        return;
+      }
 
       if (fromNameField) fromNameField.value = name;
       const payload = { ...data, from_name: name };

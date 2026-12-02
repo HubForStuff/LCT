@@ -352,7 +352,7 @@
       "pitchingDeckUploadLabel": "Clique para enviar seu pitch deck",
       "pitchingDeckUploadSubtext": "PDF, PPT ou PPTX - maximo de 20MB",
       "supplementaryMaterials": "Materiais complementares",
-      "supplementaryMaterialsHint": "Opcional - videos, demos, relatorios",
+      "supplementaryMaterialsHint": "Opcional - videos, demos, relatorios (maximo de 10 arquivos)",
       "supplementaryMaterialsUploadLabel": "Enviar materiais complementares",
       "supplementaryMaterialsUploadSubtext": "Qualquer formato - videos, demos, relatorios, patentes",
       "expectedBenefits": "O que voce espera receber?",
@@ -384,7 +384,9 @@
       "submittingMessage": "Enviando candidatura...",
       "successMessage": "Candidatura enviada. Nossa equipe entrara em contato com os proximos passos.",
       "errorMessage": "Nao foi possivel enviar o formulario. Tente novamente.",
-      "validationMessage": "Preencha os campos obrigatorios e envie um pitch deck antes de submeter."
+      "validationMessage": "Preencha os campos obrigatorios e envie um pitch deck antes de submeter.",
+      "emailMessage": "Informe um endereco de e-mail valido.",
+      "tooManyFilesMessage": "Voce pode enviar no maximo 10 arquivos complementares. Remova alguns e tente novamente."
     },
     "saveDraft": {
       "hint": "Os rascunhos sao salvos apenas neste navegador (arquivos nao sao salvos).",
